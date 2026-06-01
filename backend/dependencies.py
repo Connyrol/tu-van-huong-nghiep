@@ -1,0 +1,61 @@
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+import jwt
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY", "careerguide_super_secret_key_2026")
+ALGORITHM = "HS256"
+
+# Cấu hình Bearer Token (Khai báo cho Swagger UI biết URL nào dùng để login lấy token)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+
+def get_current_user(token: str = Depends(oauth2_scheme)):
+    """
+    Trạm gác số 1: Kiểm tra xem người dùng đã đăng nhập chưa.
+    Hàm này sẽ bắt Token từ Header của Request, giải mã và trả về thông tin User.
+    """
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Không thể xác thực thông tin (Token không hợp lệ hoặc đã hết hạn)",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    
+    try:
+        # Giải mã Token
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("user_id")
+        role = payload.get("role")
+        email = payload.get("email")
+        
+        if user_id is None:
+            raise credentials_exception
+            
+        return {"user_id": user_id, "role": role, "email": email}
+        
+    except jwt.PyJWTError:
+        raise credentials_exception
+
+def require_admin(current_user: dict = Depends(get_current_user)):
+    """
+    Trạm gác số 2: Phân quyền dành riêng cho Admin.
+    """
+    if current_user.get("role") != "Admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="Truy cập bị từ chối! Bạn không có quyền Quản trị viên."
+        )
+    return current_user
+
+def require_consultant(current_user: dict = Depends(get_current_user)):
+    """
+    Trạm gác số 3: Phân quyền dành cho Chuyên gia tư vấn (Admin cũng có quyền này).
+    """
+    if current_user.get("role") not in ["Consultant", "Admin"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="Chức năng này chỉ dành cho Chuyên gia tư vấn!"
+        )
+    return current_user
