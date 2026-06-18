@@ -45,7 +45,7 @@ const password = ref('')
 
 const handleLogin = async () => {
   try {
-    // Gọi API sang FastAPI Backend (chạy ở cổng 8000)
+    // Gọi API sang FastAPI Backend
     const response = await $fetch('http://127.0.0.1:8000/api/auth/login', {
       method: 'POST',
       body: {
@@ -54,13 +54,20 @@ const handleLogin = async () => {
       }
     })
     
-    // Nếu thành công, lưu Token vào LocalStorage để đi qua các "Chốt bảo vệ"
+    // Lưu Token vào LocalStorage 
     localStorage.setItem('access_token', response.access_token)
     localStorage.setItem('user_info', JSON.stringify(response.user))
     
-    alert('Đăng nhập thành công! Xin chào ' + response.user.full_name)
-    // Chuyển hướng về trang chủ
-    navigateTo('/')
+    // PHÂN LUỒNG ĐIỀU HƯỚNG TẠI ĐÂY:
+    if (response.user.role === 'Admin') {
+      alert('Đăng nhập Quản trị viên thành công!')
+      // Force reload để load layout Admin (ẩn Navbar user)
+      window.location.href = '/admin'
+    } else {
+      alert('Đăng nhập thành công! Xin chào ' + response.user.full_name)
+      // Force reload để hiện Avatar trên Navbar User
+      window.location.href = '/'
+    }
     
   } catch (error) {
     alert('Đăng nhập thất bại: ' + (error.data?.detail || 'Sai thông tin'))

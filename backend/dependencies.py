@@ -2,7 +2,9 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 import jwt
 import os
+import pymysql
 from dotenv import load_dotenv
+from database import get_db
 
 load_dotenv()
 
@@ -49,9 +51,27 @@ def require_admin(current_user: dict = Depends(get_current_user)):
         )
     return current_user
 
-def require_consultant(current_user: dict = Depends(get_current_user)):
+def get_current_user_from_db(current_user: dict = Depends(get_current_user), db = Depends(get_db)):
+    """
+    Kiểm tra role thực tế của user từ Database, 
+    tránh trường hợp role đã thay đổi nhưng token cũ vẫn còn hiệu lực.
+    """
+    cursor = db.cursor()
+    try:
+        cursor.execute("SELECT id, full_name, email, role FROM users WHERE id = %s", (current_user["user_id"],))
+        user = cursor.fetchone()
+        if not user:
+            raise HTTPException(status_code=401, detail="Tài khoản không tồn tại!")
+        return {"user_id": user["id"], "role": user["role"], "email": user["email"]}
+    except pymysql.MySQLError:
+        raise HTTPException(status_code=500, detail="Lỗi truy vấn Database")
+    finally:
+        cursor.close()
+
+def require_consultant(current_user: dict = Depends(get_current_user_from_db)):
     """
     Trạm gác số 3: Phân quyền dành cho Chuyên gia tư vấn (Admin cũng có quyền này).
+    Kiểm tra role từ Database đảm bảo role luôn mới nhất.
     """
     if current_user.get("role") not in ["Consultant", "Admin"]:
         raise HTTPException(

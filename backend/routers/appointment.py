@@ -25,7 +25,7 @@ def my_appointments(db = Depends(get_db), current_user: dict = Depends(get_curre
 
 @router.get("/requests", summary="Xem danh sách yêu cầu đặt lịch (Chỉ Consultant)")
 def appointment_requests(db = Depends(get_db), current_user: dict = Depends(require_consultant)):
-    # Chỉ user có role='Consultant' hoặc 'Admin' mới qua được chốt require_consultant
+    # require_consultant tự động lấy role từ Database qua get_current_user_from_db
     return get_consultant_requests(current_user["user_id"], db)
 
 @router.put("/{appointment_id}/status", summary="Duyệt/Từ chối lịch hẹn (Chỉ Consultant)")
@@ -35,4 +35,5 @@ def update_appointment(
     db = Depends(get_db), 
     current_user: dict = Depends(require_consultant)
 ):
+    # require_consultant tự động lấy role từ Database qua get_current_user_from_db
     return update_appointment_status(appointment_id, current_user["user_id"], request, db)

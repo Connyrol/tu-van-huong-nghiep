@@ -7,35 +7,28 @@
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
-      
-      <div class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300">
-        <div class="h-48 bg-gray-200 overflow-hidden">
-          <img src="https://ui-avatars.com/api/?name=Nguyen+Duc+Nghia&background=0D8ABC&color=fff&size=256" alt="Chuyên gia" class="w-full h-full object-cover object-center" />
-        </div>
-        <div class="p-6">
-          <h3 class="text-xl font-bold text-gray-900 mb-1">TS. Nguyễn Văn A</h3>
-          <p class="text-blue-600 font-medium text-sm mb-3">Chuyên gia hướng nghiệp tuyển sinh</p>
-          <p class="text-gray-600 text-sm mb-6 line-clamp-3">
-            Hơn 40 năm trong ngành giáo dục, chuyên gia hàng đầu trong lĩnh vực tư vấn hướng nghiệp và tuyển sinh. Nguyên Phó Giám đốc ĐHQG TP.HCM.
-          </p>
-          <NuxtLink to="/appointments/book?consultant=1" class="block w-full text-center bg-blue-50 text-blue-600 font-semibold py-2 rounded-lg hover:bg-blue-600 hover:text-white transition-colors">
-            Đặt lịch tư vấn
-          </NuxtLink>
-        </div>
-      </div>
+    <div v-if="loading" class="text-center py-20 text-gray-500">Đang tải danh sách chuyên gia...</div>
 
-      <div class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300">
+    <div v-else-if="consultants.length === 0" class="text-center py-20 text-gray-500 italic">
+      Chưa có chuyên gia tư vấn nào. Vui lòng quay lại sau!
+    </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+      
+      <div 
+        v-for="consultant in consultants" :key="consultant.id"
+        class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300"
+      >
         <div class="h-48 bg-gray-200 overflow-hidden">
-          <img src="https://ui-avatars.com/api/?name=Minh+Doan&background=0D8ABC&color=fff&size=256" alt="Chuyên gia" class="w-full h-full object-cover object-center" />
+          <img :src="`https://ui-avatars.com/api/?name=${consultant.full_name}&background=0D8ABC&color=fff&size=256`" alt="Chuyên gia" class="w-full h-full object-cover object-center" />
         </div>
         <div class="p-6">
-          <h3 class="text-xl font-bold text-gray-900 mb-1">ThS. Trần Văn B</h3>
-          <p class="text-blue-600 font-medium text-sm mb-3">Chuyên gia Tham vấn tâm lý</p>
+          <h3 class="text-xl font-bold text-gray-900 mb-1">{{ consultant.full_name }}</h3>
+          <p class="text-blue-600 font-medium text-sm mb-3">Chuyên gia tư vấn hướng nghiệp</p>
           <p class="text-gray-600 text-sm mb-6 line-clamp-3">
-            Hơn 25 năm kinh nghiệm làm việc, giúp học sinh khơi dậy tiềm năng và sống trọn vẹn với sứ mệnh của mình.
+            Chuyên gia tư vấn giàu kinh nghiệm trong lĩnh vực định hướng nghề nghiệp và phát triển bản thân.
           </p>
-          <NuxtLink to="/appointments/book?consultant=2" class="block w-full text-center bg-blue-50 text-blue-600 font-semibold py-2 rounded-lg hover:bg-blue-600 hover:text-white transition-colors">
+          <NuxtLink :to="`/appointments/book?consultant=${consultant.id}`" class="block w-full text-center bg-blue-50 text-blue-600 font-semibold py-2 rounded-lg hover:bg-blue-600 hover:text-white transition-colors">
             Đặt lịch tư vấn
           </NuxtLink>
         </div>
@@ -59,5 +52,19 @@
 </template>
 
 <script setup>
-// Sau này chúng ta sẽ dùng fetch API để lấy danh sách từ Backend FastAPI ở đây
+import { ref, onMounted } from 'vue'
+
+const consultants = ref([])
+const loading = ref(true)
+
+onMounted(async () => {
+  try {
+    const data = await $fetch('http://127.0.0.1:8000/api/consultants/list')
+    consultants.value = data
+  } catch (error) {
+    console.error("Lỗi tải danh sách chuyên gia:", error)
+  } finally {
+    loading.value = false
+  }
+})
 </script>

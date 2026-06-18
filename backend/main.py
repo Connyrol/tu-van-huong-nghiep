@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import auth, holland, appointment, chatbot, mailbox
+from routers import auth, holland, appointment, chatbot, mailbox, admin
 
 # 1. Khởi tạo ứng dụng FastAPI với Metadata
 app = FastAPI(
@@ -28,6 +28,7 @@ app.include_router(holland.router)
 app.include_router(appointment.router)
 app.include_router(chatbot.router)
 app.include_router(mailbox.router)
+app.include_router(admin.router)
 # Endpoint kiểm tra sức khỏe hệ thống
 @app.get("/", include_in_schema=False)
 def read_root():
