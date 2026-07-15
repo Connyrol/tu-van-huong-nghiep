@@ -1,33 +1,44 @@
 <template>
-  <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+  <div class="bg-white min-h-screen">
     
-    <div class="text-center mb-16 max-w-3xl mx-auto">
-      <div class="inline-block bg-blue-100 text-blue-800 font-bold px-4 py-1.5 rounded-full text-sm mb-4">
-        Khám Phá Bản Thân
-      </div>
-      <h1 class="text-4xl font-extrabold text-gray-900 mb-6">Trắc nghiệm Mật mã Holland (RIASEC)</h1>
-      <p class="text-lg text-gray-600 leading-relaxed mb-8">
-        Học thuyết Holland được phát triển bởi Tiến sĩ Tâm lý học người Mỹ - John Holland. Ông tin rằng sự nghiệp thành công và sự hài lòng trong công việc phụ thuộc vào sự phù hợp giữa **tính cách cá nhân** và **môi trường làm việc**. 
-      </p>
-      <NuxtLink to="/holland-test/start" class="inline-block bg-blue-600 text-white font-bold text-lg px-10 py-4 rounded-full shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all transform hover:-translate-y-1">
-        Bắt đầu làm bài ngay
-      </NuxtLink>
-    </div>
-
-    <div class="mb-12 text-center">
-      <h2 class="text-2xl font-bold text-gray-900 mb-2">6 Nhóm Tính Cách Holland</h2>
-      <p class="text-gray-500">Mỗi chúng ta đều mang trong mình sự kết hợp của 6 nhóm tính cách này với các mức độ khác nhau.</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div v-for="type in hollandTypes" :key="type.code" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-        <div class="w-14 h-14 rounded-full flex items-center justify-center text-2xl font-black mb-4 text-white shadow-inner" :class="type.color">
-          {{ type.code }}
+    <!-- HEADER -->
+    <section class="py-20 px-4 sm:px-6 bg-blue-50 border-b border-blue-100 text-center">
+      <div class="max-w-4xl mx-auto">
+        <div class="inline-block bg-blue-200 text-blue-800 font-bold px-4 py-1.5 rounded-full text-sm mb-6 tracking-wider uppercase">
+          Khám Phá Bản Thân
         </div>
-        <h3 class="text-xl font-bold text-gray-900 mb-2">{{ type.name }}</h3>
-        <p class="text-gray-600 text-sm leading-relaxed">{{ type.desc }}</p>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-blue-900 mb-6 tracking-tight">Trắc nghiệm Mật mã Holland (RIASEC)</h1>
+        <p class="text-lg text-blue-800 leading-relaxed font-medium">
+          Học thuyết Holland được phát triển bởi Tiến sĩ Tâm lý học người Mỹ - John Holland. Ông tin rằng sự nghiệp thành công và sự hài lòng trong công việc phụ thuộc vào sự phù hợp giữa <strong>tính cách cá nhân</strong> và <strong>môi trường làm việc</strong>.
+        </p>
       </div>
-    </div>
+    </section>
+
+    <!-- DANH SÁCH 6 NHÓM TÍNH CÁCH -->
+    <section class="max-w-7xl mx-auto py-20 px-4 sm:px-6 lg:px-8">
+      <div class="mb-14 text-center">
+        <h2 class="text-3xl font-extrabold text-gray-900 mb-4">6 Nhóm Tính Cách Holland</h2>
+        <p class="text-gray-500 text-lg">Mỗi chúng ta đều mang trong mình sự kết hợp của 6 nhóm tính cách này với các mức độ khác nhau.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div v-for="type in hollandTypes" :key="type.code" class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black mb-6 text-white shadow-md transform rotate-3" :class="type.color">
+            {{ type.code }}
+          </div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ type.name }}</h3>
+          <p class="text-gray-600 leading-relaxed text-justify">{{ type.desc }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NÚT BẮT ĐẦU NẰM Ở CUỐI TRANG -->
+    <section class="bg-gray-50 py-20 px-4 text-center border-t border-gray-200">
+      <h2 class="text-3xl font-extrabold text-gray-900 mb-8">Bạn đã sẵn sàng giải mã bản thân?</h2>
+      <NuxtLink to="/holland-test/start" class="inline-block bg-blue-600 text-white font-extrabold text-xl px-12 py-5 rounded-full shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all transform hover:-translate-y-1">
+        Bắt đầu làm bài ngay 🚀
+      </NuxtLink>
+    </section>
 
   </div>
 </template>

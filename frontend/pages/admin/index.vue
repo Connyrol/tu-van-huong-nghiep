@@ -9,7 +9,7 @@
       
       <nav class="flex-1 p-4 space-y-2">
         <NuxtLink to="/admin" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 text-white font-medium">
-          <span>📊</span> Tổng quan (Dashboard)
+          <span>📊</span> Dashboard
         </NuxtLink>
         <NuxtLink to="/admin/applications" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
           <span>📄</span> Quản lý đơn đăng ký
@@ -59,7 +59,7 @@
 
       <div class="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
         <h4 class="font-bold text-gray-800 mb-2">Trạng thái vận hành</h4>
-        <p class="text-sm text-gray-500">Tất cả các dịch vụ (FastAPI, MySQL, Gemini AI) đang hoạt động ổn định ở trạng thái bình thường.</p>
+        <p class="text-sm text-gray-500">Tất cả các dịch vụ đang hoạt động ổn định.</p>
       </div>
 
     </div>

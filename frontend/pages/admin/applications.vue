@@ -24,7 +24,7 @@
     </div>
 
     <div class="flex-1 p-10 overflow-y-auto relative">
-      <h1 class="text-3xl font-bold text-gray-900 mb-8">Quản lý Đơn Đăng ký (Admin)</h1>
+      <h1 class="text-3xl font-bold text-gray-900 mb-8">Quản lý đơn đăng ký Tư Vấn Viên</h1>
       
       <div class="bg-white shadow-sm rounded-xl border border-gray-200 overflow-hidden">
         <table class="w-full text-left border-collapse">

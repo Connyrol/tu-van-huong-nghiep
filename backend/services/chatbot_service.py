@@ -5,7 +5,6 @@ from fastapi import HTTPException
 import google.generativeai as genai
 from schemas.chatbot import ChatRequest
 
-# Lấy danh sách API Key từ biến môi trường (hỗ trợ nhiều key, cách nhau bằng dấu phẩy)
 GEMINI_API_KEYS_RAW = os.getenv("GEMINI_API_KEYS", "")
 API_KEY_LIST = [key.strip() for key in GEMINI_API_KEYS_RAW.split(",") if key.strip()]
 
@@ -32,14 +31,12 @@ def chat_with_ai(user_id: int, request: ChatRequest, db):
         if not API_KEY_LIST:
             raise HTTPException(status_code=500, detail="Chưa cấu hình GEMINI_API_KEYS trong file .env!")
 
-        # 1. Rút trích Hồ sơ cá nhân và kết quả Holland của User
         cursor.execute("SELECT full_name, dob, gender, current_holland_code FROM users WHERE id = %s", (user_id,))
         user_profile = cursor.fetchone()
         
         if not user_profile:
             raise HTTPException(status_code=404, detail="Không tìm thấy thông tin người dùng")
         
-        # 2. Xây dựng System Prompt (Prompt Ẩn cá nhân hóa)
         holland_code = user_profile.get('current_holland_code')
         holland_info = f"Mã Holland của học sinh này là {holland_code}." if holland_code else "Học sinh này chưa làm bài trắc nghiệm Holland, hãy khuyên họ làm bài test trên website để bạn tư vấn chính xác hơn."
         
@@ -54,19 +51,17 @@ def chat_with_ai(user_id: int, request: ChatRequest, db):
         Nhiệm vụ của bạn: Trả lời câu hỏi của khách hàng một cách thân thiện, chuyên nghiệp, truyền cảm hứng và dựa sát vào đặc điểm tính cách Holland của họ. Trả lời bằng tiếng Việt. Trình bày rõ ràng, dễ đọc.
         """
 
-        # 3. Nạp lịch sử trò chuyện cũ vào định dạng của Gemini
         raw_history = get_chat_history(user_id, db)
         gemini_history = []
         for msg in raw_history:
             role = 'user' if msg['role'] == 'User' else 'model'
             gemini_history.append({"role": role, "parts": [msg['content']]})
 
-        # 4. Khởi tạo Mô hình AI với Key Rotation (tự động thử key khác nếu key hiện tại lỗi)
         last_error = None
         for attempt, api_key in enumerate(API_KEY_LIST):
             try:
                 if attempt > 0:
-                    genai.configure(api_key=api_key)  # Chuyển sang key khác
+                    genai.configure(api_key=api_key) 
 
                 model = genai.GenerativeModel(
                     model_name="gemini-2.5-flash",
@@ -95,7 +90,6 @@ def chat_with_ai(user_id: int, request: ChatRequest, db):
         raise HTTPException(status_code=500, detail=f"Tất cả API Key đều lỗi! Lỗi cuối: {str(last_error)}")
         
     except HTTPException:
-        # Nếu là HTTPException do chúng ta tự raise (404, 500...), throw lại luôn
         db.rollback()
         raise
     except Exception as e:

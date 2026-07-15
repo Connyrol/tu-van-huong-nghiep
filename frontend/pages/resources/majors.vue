@@ -58,22 +58,22 @@ const selectedGroup = ref('')
 const majors = [
   { 
     name: 'Quản trị Kinh doanh', 
-    url: 'https://example.com/bai-viet-qtkd',
+    url: 'https://careerviet.vn/vi/talentcommunity/wiki-career/quan-tri-kinh-doanh-la-gi-chuong-trinh-dao-tao-co-hoi-nghe-nghiep.35A52512.html?gad_source=1&gad_campaignid=23922406001&gbraid=0AAAAADNFRf-BCWjQo5KfHtxnuH-wRhlJ3&gclid=CjwKCAjwl97RBhBWEiwAa9rbXYGfL4dkCrzOIOAVFLYrPZa4atD3oMj2NAO8x83C9fXjqJbbTq6ajBoCik8QAvD_BwE',
     group: 'Kinh tế, Quản lý và Dịch vụ'
   },
   { 
     name: 'Kỹ thuật Phần mềm', 
-    url: 'https://example.com/bai-viet-ktpm', 
+    url: 'https://swinburne-vn.edu.vn/nganh-ky-thuat-phan-mem/', 
     group: 'Máy tính và Công nghệ thông tin'
   },
   { 
     name: 'Y đa khoa', 
-    url: 'https://example.com/bai-viet-y-khoa',
+    url: 'https://tuetinh.edu.vn/y-da-khoa-la-gi/',
     group: 'Sức khỏe'
   },
   { 
     name: 'Sư phạm Toán học', 
-    url: 'https://example.com/bai-viet-su-pham',
+    url: 'https://trangedu.com/nganh/su-pham-toan-hoc/#tong-quan',
     group: 'Sư phạm'
   },
   { 

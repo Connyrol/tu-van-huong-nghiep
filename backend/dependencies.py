@@ -40,16 +40,6 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
     except jwt.PyJWTError:
         raise credentials_exception
 
-def require_admin(current_user: dict = Depends(get_current_user)):
-    """
-    Trạm gác số 2: Phân quyền dành riêng cho Admin.
-    """
-    if current_user.get("role") != "Admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, 
-            detail="Truy cập bị từ chối! Bạn không có quyền Quản trị viên."
-        )
-    return current_user
 
 def get_current_user_from_db(current_user: dict = Depends(get_current_user), db = Depends(get_db)):
     """
@@ -67,6 +57,20 @@ def get_current_user_from_db(current_user: dict = Depends(get_current_user), db 
         raise HTTPException(status_code=500, detail="Lỗi truy vấn Database")
     finally:
         cursor.close()
+
+
+def require_admin(current_user: dict = Depends(get_current_user_from_db)):
+    """
+    Trạm gác số 2: Phân quyền dành riêng cho Admin.
+    Kiểm tra role từ Database để đảm bảo luôn mới nhất.
+    """
+    if current_user.get("role") != "Admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="Truy cập bị từ chối! Bạn không có quyền Quản trị viên."
+        )
+    return current_user
+
 
 def require_consultant(current_user: dict = Depends(get_current_user_from_db)):
     """

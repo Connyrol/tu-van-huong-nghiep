@@ -5,6 +5,7 @@
         <NuxtLink to="/" class="text-2xl font-bold text-blue-600 tracking-tight">CareerGuide</NuxtLink>
         
         <nav class="hidden md:flex space-x-8 items-center h-full">
+          <NuxtLink to="/insights" class="text-gray-600 hover:text-blue-600 font-medium transition-colors">Góc nhìn hướng nghiệp</NuxtLink>
           
           <div class="relative group h-full flex items-center">
             <button class="text-gray-600 group-hover:text-blue-600 font-medium flex items-center gap-1 transition-colors focus:outline-none">
@@ -54,7 +55,7 @@
 
         <div class="flex items-center space-x-4">
           <div v-if="isLoggedIn" class="flex items-center gap-4">
-            <span class="text-sm font-medium text-gray-600">Chào, {{ userName }}</span>
+            <span class="text-sm font-medium text-gray-600">Xin chào, {{ userName }}</span>
             <div class="relative">
               <button @click="showMenu = !showMenu" class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center hover:bg-blue-700 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                 {{ userInitials }}

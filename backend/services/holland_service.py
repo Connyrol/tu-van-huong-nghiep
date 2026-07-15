@@ -19,14 +19,13 @@ def calculate_and_save_holland_test(user_id: int, request: HollandSubmitRequest,
         cursor.execute("SELECT id, category FROM holland_questions")
         question_dict = {row['id']: row['category'] for row in cursor.fetchall()}
         
-        # 2. Khởi tạo bộ đếm điểm
         scores = {'R': 0, 'I': 0, 'A': 0, 'S': 0, 'E': 0, 'C': 0}
         
         # 3. Tính tổng điểm dựa trên mảng câu trả lời của User gửi lên
         for ans in request.answers:
             category = question_dict.get(ans.question_id)
             if category:
-                scores[category] += ans.score  # ans.score là giá trị từ -2 đến 2
+                scores[category] += ans.score  # từ -2 đến 2
                 
         # 4. Thuật toán tìm 3 chữ cái cao điểm nhất (Top 3)
         # Sắp xếp theo điểm giảm dần (-item[1]), nếu bằng điểm thì ưu tiên chữ cái theo Alphabet (item[0])

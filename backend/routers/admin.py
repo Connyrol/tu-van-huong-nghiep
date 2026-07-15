@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from database import get_db
 from dependencies import get_current_user
+from services.admin_service import get_dashboard_stats
 import pymysql.cursors
 
 router = APIRouter(prefix="/api/consultants", tags=["Quản lý Đơn Tư vấn viên"])
@@ -56,24 +57,23 @@ def review_application(app_id: int, action: dict, db = Depends(get_db), current_
     if current_user["role"] != "Admin":
         raise HTTPException(status_code=403, detail="Unauthorized")
         
-    cursor = db.cursor(pymysql.cursors.DictCursor) # Sử dụng DictCursor đồng nhất
+    cursor = db.cursor(pymysql.cursors.DictCursor)
     try:
-        # 1. Lấy user_id của chủ nhân đơn đăng ký
+        # Lấy user_id của chủ nhân đơn đăng ký
         cursor.execute("SELECT user_id FROM consultant_applications WHERE id = %s", (app_id,))
         target_user = cursor.fetchone()
         if not target_user:
             raise HTTPException(status_code=404, detail="Không tìm thấy đơn đăng ký!")
             
-        # Trích xuất user_id từ Dictionary
         user_id = target_user["user_id"] 
 
         if action["status"] == "Approved":
-            # Cập nhật trạng thái đơn
+            # Cập nhật trạng thái và Role
             cursor.execute("UPDATE consultant_applications SET status = 'Approved' WHERE id = %s", (app_id,))
-            # Nâng cấp role người dùng thành Consultant
             cursor.execute("UPDATE users SET role = 'Consultant' WHERE id = %s", (user_id,))
             
-            # Gửi thư chúc mừng kèm Link Meet
+            # Gửi thư chức mừng (BỔ SUNG SUBJECT)
+            subject = "🎉 Chúc mừng! Đơn đăng ký Chuyên gia của bạn đã được duyệt"
             content = f"""Chúc mừng bạn! Đơn đăng ký làm chuyên gia tư vấn của bạn đã được PHÊ DUYỆT.
 Chúng tôi thân mời bạn tham gia buổi phỏng vấn/training:
 - Hình thức: {action.get('format', 'Online')}
@@ -81,16 +81,18 @@ Chúng tôi thân mời bạn tham gia buổi phỏng vấn/training:
 - Link tham gia (Google Meet): https://meet.google.com/khr-cqyt-iae
 
 Hẹn gặp lại bạn!"""
-            cursor.execute("INSERT INTO internal_messages (sender_id, receiver_id, content) VALUES (%s, %s, %s)", 
-                           (current_user["user_id"], user_id, content))
+            cursor.execute("INSERT INTO internal_messages (sender_id, receiver_id, subject, content) VALUES (%s, %s, %s, %s)", 
+                           (current_user["user_id"], user_id, subject, content))
             
         elif action["status"] == "Rejected":
-            # Cập nhật trạng thái đơn thành từ chối
+            # Cập nhật trạng thái
             cursor.execute("UPDATE consultant_applications SET status = 'Rejected' WHERE id = %s", (app_id,))
-            # Gửi thư chia buồn
+            
+            # Gửi thư chia buồn (BỔ SUNG SUBJECT)
+            subject = "Kết quả xét duyệt đơn đăng ký Chuyên gia"
             content = "Chúng tôi rất tiếc phải thông báo rằng đơn đăng ký làm chuyên gia tư vấn của bạn chưa phù hợp với tiêu chí của hệ thống ở thời điểm hiện tại. Hồ sơ của bạn không hợp lệ. Chúc bạn nhiều thành công trên con đường sự nghiệp phía trước!"
-            cursor.execute("INSERT INTO internal_messages (sender_id, receiver_id, content) VALUES (%s, %s, %s)", 
-                           (current_user["user_id"], user_id, content))
+            cursor.execute("INSERT INTO internal_messages (sender_id, receiver_id, subject, content) VALUES (%s, %s, %s, %s)", 
+                           (current_user["user_id"], user_id, subject, content))
             
         db.commit()
         return {"message": f"Đã xử lý đơn thành công ({action['status']})"}
@@ -122,26 +124,5 @@ def get_admin_stats(db = Depends(get_db), current_user: dict = Depends(get_curre
     if current_user["role"] != "Admin":
         raise HTTPException(status_code=403, detail="Chỉ Admin mới có quyền truy cập!")
     
-    cursor = db.cursor()
-    try:
-        # 1. Đếm tổng số người dùng hệ thống
-        cursor.execute("SELECT COUNT(*) FROM users WHERE role != 'Admin'")
-        total_users = cursor.fetchone()[0]
-        
-        # 2. Đếm tổng số lượt làm bài test Holland
-        cursor.execute("SELECT COUNT(*) FROM holland_test_results")
-        total_tests = cursor.fetchone()[0]
-        
-        # 3. Đếm tổng số lịch hẹn tư vấn đã tạo
-        cursor.execute("SELECT COUNT(*) FROM appointments")
-        total_appointments = cursor.fetchone()[0]
-        
-        return {
-            "total_users": total_users,
-            "total_tests": total_tests,
-            "total_appointments": total_appointments
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Lỗi truy vấn thống kê: {str(e)}")
-    finally:
-        cursor.close()
+    # Sử dụng service đã được tách riêng
+    return get_dashboard_stats(db)
